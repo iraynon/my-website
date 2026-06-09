@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11IB S6 Properties Dashboard</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+.navbar{
+    background:#1e3c72;
+    color:white;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.navbar h1{
+    font-size:28px;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+    font-weight:bold;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:25px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.card h2{
+    margin-bottom:15px;
+    color:#1e3c72;
+}
+
+input, select{
+    padding:10px;
+    margin:5px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    background:#1e3c72;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2a5298;
+}
+
+.remove-btn{
+    background:#d9534f;
+}
+
+.remove-btn:hover{
+    background:#c9302c;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th{
+    background:#1e3c72;
+    color:white;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:left;
+}
+
+.search-box{
+    margin-bottom:15px;
+}
+
+.welcome{
+    font-size:20px;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="navbar">
+
+```
+<h1>11IB S6 Properties</h1>
+
+<div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Users</a>
+    <a href="settings.html">Settings</a>
+</div>
+```
+
+</div>
+
+<div class="container">
+
+```
+<div class="card">
+    <div class="welcome" id="welcomeUser">
+        Welcome
+    </div>
+</div>
+
+<div class="card">
+
+    <h2>Add User</h2>
+
+    <input
+    type="text"
+    id="newUser"
+    placeholder="Enter Username">
+
+    <button onclick="addUser()">
+        Add User
+    </button>
+
+    <table id="userTable">
+
+        <tr>
+            <th>Username</th>
+            <th>Actions</th>
+        </tr>
+
+    </table>
+
+</div>
+
+<div class="card">
+
+    <h2>Register Equipment</h2>
+
+    <input
+    type="text"
+    id="equipmentName"
+    placeholder="Equipment Name">
+
+    <input
+    type="text"
+    id="serialNumber"
+    placeholder="Serial Number">
+
+    <select id="assignedUser">
+        <option value="">
+            Select User
+        </option>
+    </select>
+
+    <button onclick="addEquipment()">
+        Register Equipment
+    </button>
+
+</div>
+
+<div class="card">
+
+    <div class="search-box">
+
+        <input
+        type="text"
+        id="search"
+        placeholder="Search Equipment">
+
+        <button onclick="searchEquipment()">
+            Search
+        </button>
+
+    </div>
+
+    <h2>Equipment Records</h2>
+
+    <table id="equipmentTable">
+
+        <tr>
+            <th>Equipment</th>
+            <th>Serial Number</th>
+            <th>Current User</th>
+        </tr>
+
+    </table>
+
+</div>
+```
+
+</div>
+
+<script>
+
+let currentUser =
+localStorage.getItem("currentUser") || "Admin";
+
+document.getElementById("welcomeUser").innerText =
+"Welcome, " + currentUser;
+
+let users =
+JSON.parse(localStorage.getItem("users")) || [];
+
+let equipment =
+JSON.parse(localStorage.getItem("equipment")) || [];
+
+displayUsers();
+displayEquipment();
+
+function addUser(){
+
+    let username =
+    document.getElementById("newUser").value.trim();
+
+    if(username === ""){
+        alert("Please enter a username.");
+        return;
+    }
+
+    if(users.includes(username)){
+        alert("User already exists.");
+        return;
+    }
+
+    users.push(username);
+
+    localStorage.setItem(
+        "users",
+        JSON.stringify(users)
+    );
+
+    document.getElementById("newUser").value = "";
+
+    displayUsers();
+}
+
+function displayUsers(){
+
+    let table =
+    document.getElementById("userTable");
+
+    table.innerHTML =
+    `<tr>
+        <th>Username</th>
+        <th>Equipment Count</th>
+        <th>Last Borrowed</th>
+        <th>Actions</th>
+    </tr>`;
+
+    let select =
+    document.getElementById("assignedUser");
+
+    select.innerHTML =
+    '<option value="">Select User</option>';
+
+    users.forEach(user => {
+
+        let userEquipment =
+        equipment.filter(
+            item => item.user === user
+        );
+
+        let lastBorrowed =
+        userEquipment.length > 0
+        ? userEquipment[userEquipment.length - 1].borrowedAt
+        : "No Equipment";
+
+        table.innerHTML += `
+        <tr>
+
+            <td>${user}</td>
+
+            <td>
+                ${userEquipment.length}
+            </td>
+
+            <td>
+                ${lastBorrowed}
+            </td>
+
+            <td>
+
+                <button
+                onclick="inspectUser('${user}')">
+                Inspect
+                </button>
+
+                <button
+                class="remove-btn"
+                onclick="removeUser('${user}')">
+                Remove
+                </button>
+
+            </td>
+
+        </tr>`;
+
+        select.innerHTML += `
+        <option value="${user}">
+            ${user}
+        </option>`;
+    });
+}
+
+function addEquipment(){
+
+    let name =
+    document.getElementById("equipmentName").value.trim();
+
+    let serial =
+    document.getElementById("serialNumber").value.trim();
+
+    let user =
+    document.getElementById("assignedUser").value;
+
+    if(name === "" || serial === ""){
+        alert("Complete all fields.");
+        return;
+    }
+
+    if(user === ""){
+        alert("Select a user.");
+        return;
+    }
+
+    let exists =
+    equipment.find(
+        item => item.serial === serial
+    );
+
+    if(exists){
+
+        alert(
+        "Equipment already assigned to: "
+        + exists.user
+        );
+
+        return;
+    }
+
+  equipment.push({
+    name:name,
+    serial:serial,
+    user:user,
+    borrowedAt:new Date().toLocaleString()
+});
+    localStorage.setItem(
+        "equipment",
+        JSON.stringify(equipment)
+    );
+
+    document.getElementById("equipmentName").value="";
+    document.getElementById("serialNumber").value="";
+
+    displayEquipment();
+displayUsers();
+
+    alert("Equipment registered successfully.");
+}
+
+function displayEquipment(){
+
+    let table =
+    document.getElementById("equipmentTable");
+
+    table.innerHTML =
+    `<tr>
+        <th>Equipment</th>
+        <th>Serial Number</th>
+        <th>Current User</th>
+    </tr>`;
+
+    equipment.forEach(item => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${item.name}</td>
+            <td>${item.serial}</td>
+            <td>${item.user}</td>
+        </tr>`;
+    });
+}
+
+function searchEquipment(){
+
+    let search =
+    document.getElementById("search")
+    .value.toLowerCase();
+
+    let found =
+    equipment.find(item =>
+        item.name.toLowerCase().includes(search) ||
+        item.serial.toLowerCase().includes(search)
+    );
+
+    if(found){
+
+        alert(
+            "Equipment: " + found.name +
+            "\nSerial: " + found.serial +
+            "\nUser: " + found.user
+        );
+
+    }else{
+
+        alert("No equipment found.");
+    }
+}
+
+function inspectUser(username){
+
+    let assignedEquipment =
+    equipment.filter(
+        item => item.user === username
+    );
+
+    if(assignedEquipment.length === 0){
+
+        alert(
+            "User: " + username +
+            "\nNo equipment assigned."
+        );
+
+        return;
+    }
+
+    let details =
+    assignedEquipment
+    .map(item =>
+        item.name +
+        " (" +
+        item.serial +
+        ")"
+    )
+    .join("\n");
+
+    alert(
+        "User: " +
+        username +
+        "\n\nEquipment:\n" +
+        details
+    );
+}
+
+function removeUser(username){
+
+    let hasEquipment =
+    equipment.some(
+        item => item.user === username
+    );
+
+    if(hasEquipment){
+
+        alert(
+        "Cannot remove user while equipment is assigned."
+        );
+
+        return;
+    }
+
+    if(confirm(
+        "Remove user " + username + "?"
+    )){
+
+        users =
+        users.filter(
+            user => user !== username
+        );
+
+        localStorage.setItem(
+            "users",
+            JSON.stringify(users)
+        );
+
+        displayUsers();
+    }
+}
+
+</script>
+
+</body>
+</html>

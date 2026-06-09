@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment App</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+}
+
+/* LOGIN / REGISTER */
+.center {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    width: 360px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.secondary {
+    background: #555;
+}
+
+/* MESSAGE */
+.msg {
+    font-size: 13px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.error { color: red; }
+.success { color: green; }
+
+/* HOME PAGE */
+#home {
+    display: none;
+}
+
+.topbar {
+    background: #1f4e79;
+    color: white;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+.box {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+
+.logout {
+    background: #c0392b;
+    width: auto;
+    padding: 8px 15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="center" id="auth">
+
+    <div class="card" id="loginCard">
+        <h2>Login</h2>
+
+        <input type="text" id="user" placeholder="Username">
+        <input type="password" id="pass" placeholder="Password">
+
+        <button onclick="login()">Login</button>
+        <button class="secondary" onclick="showRegister()">Create Account</button>
+
+        <p id="msg" class="msg"></p>
+    </div>
+
+    <div class="card" id="registerCard" style="display:none;">
+        <h2>Register</h2>
+
+        <input type="text" id="r_user" placeholder="Username">
+        <input type="password" id="r_pass" placeholder="Password">
+        <input type="text" id="r_name" placeholder="Full Name">
+
+        <button onclick="register()">Register</button>
+        <button class="secondary" onclick="showLogin()">Back</button>
+
+        <p id="r_msg" class="msg"></p>
+    </div>
+
+</div>
+
+<!-- HOME PAGE -->
+<div id="home">
+
+    <div class="topbar">
+        <div>🏠 Home Dashboard</div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+
+        <div class="box">
+            <h2>✅ Welcome Home</h2>
+            <h3 id="welcome"></h3>
+            <p id="info"></p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* SWITCH UI */
+function showRegister() {
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("registerCard").style.display = "block";
+}
+
+function showLogin() {
+    document.getElementById("loginCard").style.display = "block";
+    document.getElementById("registerCard").style.display = "none";
+}
+
+/* REGISTER */
+function register() {
+    let user = document.getElementById("r_user").value.trim();
+    let pass = document.getElementById("r_pass").value.trim();
+    let name = document.getElementById("r_name").value.trim();
+
+    if(!user || !pass || !name) {
+        msg("r_msg", "Fill all fields", "error");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users") || "{}");
+
+    if(users[user]) {
+        msg("r_msg", "User already exists", "error");
+        return;
+    }
+
+    users[user] = { password: pass, name: name };
+    localStorage.setItem("users", JSON.stringify(users));
+
+    msg("r_msg", "Account created!", "success");
+
+    setTimeout(() => {
+        showLogin();
+        document.getElementById("user").value = user;
+    }, 800);
+}
+
+/* LOGIN */
+function login() {
+    let user = document.getElementById("user").value.trim();
+    let pass = document.getElementById("pass").value.trim();
+
+    let users = JSON.parse(localStorage.getItem("users") || "{}");
+
+    if(!users[user]) {
+        msg("msg", "User not found", "error");
+        return;
+    }
+
+    if(users[user].password === pass) {
+        localStorage.setItem("currentUser", user);
+        openHome(user);
+    } else {
+        msg("msg", "Wrong password", "error");
+    }
+}
+
+/* OPEN HOME PAGE */
+function openHome(user) {
+    let users = JSON.parse(localStorage.getItem("users"));
+    let data = users[user];
+
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("home").style.display = "block";
+
+    document.getElementById("welcome").innerText = data.name;
+    document.getElementById("info").innerText = "Logged in as: " + user;
+}
+
+/* LOGOUT */
+function logout() {
+    localStorage.removeItem("currentUser");
+    location.reload();
+}
+
+/* MESSAGE */
+function msg(id, text, type) {
+    document.getElementById(id).innerText = text;
+    document.getElementById(id).className = "msg " + type;
+}
+
+/* AUTO LOGIN */
+window.onload = function() {
+    let user = localStorage.getItem("currentUser");
+
+    if(user) openHome(user);
+};
+
+</script>
+
+</body>
+</html>

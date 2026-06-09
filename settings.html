@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment Settings</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    transition: 0.3s;
+}
+
+/* HEADER */
+header {
+    background: #1f4e79;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+/* LAYOUT */
+.container {
+    display: flex;
+    max-width: 1100px;
+    margin: 20px auto;
+    gap: 15px;
+}
+
+/* SIDEBAR TABS */
+.tabs {
+    width: 220px;
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+.tab-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: none;
+    cursor: pointer;
+    background: #e9eef5;
+    text-align: left;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.tab-btn.active {
+    background: #1f4e79;
+    color: white;
+}
+
+/* CONTENT AREA */
+.content {
+    flex: 1;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: none;
+}
+
+.card.active {
+    display: block;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #1f4e79;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #163a5c;
+}
+
+.danger {
+    background: #c0392b;
+}
+
+.danger:hover {
+    background: #922b21;
+}
+
+/* DARK MODE */
+.dark {
+    background: #1e1e1e;
+    color: white;
+}
+
+.dark .card,
+.dark .tabs {
+    background: #2c2c2c;
+    color: white;
+}
+
+.dark input,
+.dark select {
+    background: #3a3a3a;
+    color: white;
+    border: 1px solid #555;
+}
+
+.dark .tab-btn {
+    background: #444;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Equipment System Settings</h1>
+</header>
+
+<div class="container">
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('profile')">👤 Profile</button>
+        <button class="tab-btn" onclick="openTab('system')">⚙️ System</button>
+        <button class="tab-btn" onclick="openTab('equipment')">📦 Equipment</button>
+        <button class="tab-btn" onclick="openTab('users')">👥 Users</button>
+        <button class="tab-btn" onclick="openTab('data')">🗑️ Data</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- PROFILE -->
+        <div id="profile" class="card active">
+            <h2>Profile Settings</h2>
+
+            <label>Name</label>
+            <input type="text" id="name">
+
+            <label>Role</label>
+            <select id="role">
+                <option>Admin</option>
+                <option>User</option>
+                <option>Guest</option>
+            </select>
+
+            <button onclick="saveProfile()">Save Profile</button>
+        </div>
+
+        <!-- SYSTEM -->
+        <div id="system" class="card">
+            <h2>System Settings</h2>
+
+            <label>
+                <input type="checkbox" id="darkMode" onchange="toggleDarkMode()">
+                Enable Dark Mode
+            </label>
+        </div>
+
+        <!-- EQUIPMENT -->
+        <div id="equipment" class="card">
+            <h2>Equipment Settings</h2>
+
+            <p>Manage default equipment options.</p>
+
+            <label>Default Status</label>
+            <select>
+                <option>Available</option>
+                <option>Borrowed</option>
+                <option>Maintenance</option>
+            </select>
+
+            <button>Save Equipment Settings</button>
+        </div>
+
+        <!-- USERS -->
+        <div id="users" class="card">
+            <h2>User Settings</h2>
+
+            <label>Default User Role</label>
+            <select>
+                <option>User</option>
+                <option>Admin</option>
+                <option>Guest</option>
+            </select>
+
+            <button>Save User Settings</button>
+        </div>
+
+        <!-- DATA -->
+        <div id="data" class="card">
+            <h2>Data Control</h2>
+
+            <p>This will remove all saved data in the browser.</p>
+
+            <button class="danger" onclick="clearData()">Clear All Data</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+// TAB SWITCHING
+function openTab(tabName) {
+    let tabs = document.querySelectorAll(".card");
+    let buttons = document.querySelectorAll(".tab-btn");
+
+    tabs.forEach(tab => tab.classList.remove("active"));
+    buttons.forEach(btn => btn.classList.remove("active"));
+
+    document.getElementById(tabName).classList.add("active");
+    event.target.classList.add("active");
+}
+
+// LOAD DATA
+window.onload = function() {
+    document.getElementById("name").value = localStorage.getItem("name") || "";
+    document.getElementById("role").value = localStorage.getItem("role") || "User";
+
+    if(localStorage.getItem("darkMode") === "true") {
+        document.body.classList.add("dark");
+        document.getElementById("darkMode").checked = true;
+    }
+};
+
+// SAVE PROFILE
+function saveProfile() {
+    localStorage.setItem("name", document.getElementById("name").value);
+    localStorage.setItem("role", document.getElementById("role").value);
+    alert("Profile saved!");
+}
+
+// DARK MODE
+function toggleDarkMode() {
+    let enabled = document.getElementById("darkMode").checked;
+
+    if(enabled) {
+        document.body.classList.add("dark");
+        localStorage.setItem("darkMode", "true");
+    } else {
+        document.body.classList.remove("dark");
+        localStorage.setItem("darkMode", "false");
+    }
+}
+
+// CLEAR DATA
+function clearData() {
+    if(confirm("Delete all saved data?")) {
+        localStorage.clear();
+        location.reload();
+    }
+}
+</script>
+
+</body>
+</html>
